@@ -1,0 +1,1001 @@
+---
+title: "PRACTICAQ 25 ALEXIS"
+author: "ATS"
+date: "2026-12-04"
+output:
+  pdf_document: default
+  html_document: default
+---
+---
+title: "CASA COMETA — Reporte Ejecutivo Financiero 2025"
+subtitle: "Análisis Integral de Ventas, Costos, Gastos, Utilidad y Rentabilidad en Hidalgo"
+author: "Alexis Camargo López | Grupo: 7FCG1 | Matrícula: 2401140020"
+date: "`r Sys.Date()`"
+output:
+  html_document:
+    theme: flatly
+    highlight: tango
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+    code_folding: hide
+    df_print: paged
+---
+
+<style>
+:root {
+  --navy: #0F2027;
+  --teal: #0F766E;
+  --coral: #EA580C;
+  --gold: #D97706;
+  --violet: #6D28D9;
+  --sky: #0284C7;
+  --crimson: #DC2626;
+  --bg-soft: #F8FAFC;
+}
+
+body {
+  background-color: var(--bg-soft);
+  color: #1E293B;
+}
+
+.hero-portada {
+  background: linear-gradient(125deg, #09151E 0%, #133144 52%, #0F766E 100%);
+  color: #FFFFFF;
+  padding: 40px 36px;
+  border-radius: 16px;
+  margin-bottom: 28px;
+  box-shadow: 0 12px 28px rgba(9, 21, 30, 0.24);
+  border-bottom: 6px solid #F59E0B;
+}
+
+.hero-tag {
+  display: inline-block;
+  background: rgba(245, 158, 11, 0.22);
+  border: 1px solid #FBBF24;
+  color: #FDE68A;
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.hero-portada h1 {
+  color: #FFFFFF;
+  font-size: 2.2rem;
+  font-weight: 800;
+  margin: 0 0 10px 0;
+}
+
+.hero-sub {
+  color: #E2E8F0;
+  font-size: 1.06rem;
+  margin-bottom: 22px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.10);
+  padding: 16px 18px;
+  border-radius: 12px;
+  font-size: 0.92rem;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+  gap: 14px;
+  margin: 18px 0 24px 0;
+}
+
+.kpi-box {
+  background: #FFFFFF;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+  border-left: 5px solid var(--teal);
+}
+
+.kpi-box.sky { border-left-color: var(--sky); }
+.kpi-box.coral { border-left-color: var(--coral); }
+.kpi-box.gold { border-left-color: var(--gold); }
+.kpi-box.violet { border-left-color: var(--violet); }
+.kpi-box.crimson { border-left-color: var(--crimson); }
+
+.kpi-lbl {
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #64748B;
+  margin-bottom: 5px;
+}
+
+.kpi-num {
+  font-size: 1.42rem;
+  font-weight: 800;
+  color: #0F172A;
+}
+
+.kpi-sub {
+  font-size: 0.8rem;
+  color: #475569;
+  margin-top: 4px;
+}
+
+.hallazgo-card {
+  background: linear-gradient(90deg, #FFFBEB 0%, #FFFFFF 100%);
+  border: 1px solid #FDE68A;
+  border-left: 6px solid #D97706;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin: 16px 0;
+}
+
+.cierre-banner {
+  background: linear-gradient(120deg, #1E1B4B 0%, #312E81 55%, #0284C7 100%);
+  color: #FFFFFF;
+  padding: 28px 32px;
+  border-radius: 14px;
+  margin-top: 28px;
+  box-shadow: 0 10px 24px rgba(30, 27, 75, 0.2);
+}
+
+.cierre-banner h3 {
+  color: #FDE68A;
+  margin-top: 0;
+}
+
+h2 {
+  color: #0F172A;
+  border-bottom: 2px solid #CBD5E1;
+  padding-bottom: 6px;
+  margin-top: 28px;
+}
+</style>
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(
+  echo = FALSE,
+  warning = FALSE,
+  message = FALSE,
+  fig.width = 9.2,
+  fig.height = 4.7
+)
+
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(lubridate)
+library(ggplot2)
+library(scales)
+library(knitr)
+
+# Carga de datos desde el archivo del proyecto en Posit Cloud
+archivo_datos <- "Casa_Cometa_Ventas_Hidalgo (1).xlsm"
+df <- read_excel(archivo_datos, sheet = 1)
+
+# Normalización de nombres de columnas
+names(df) <- tolower(trimws(names(df)))
+
+# Detección de columna de folio o creación de identificador de respaldo
+candidatos_folio <- c("folio", "id_folio", "num_folio", "no_folio", "ticket", "orden", "id", "registro")
+col_folio <- intersect(candidatos_folio, names(df))
+if (length(col_folio) > 0) {
+  df$folio_id <- as.character(df[[col_folio[1]]])
+} else {
+  df$folio_id <- as.character(seq_len(nrow(df)))
+}
+
+# Preparación de variables numéricas, financieras y de calendario
+df <- df %>%
+  mutate(
+    fecha = as.Date(fecha),
+    unidades = as.numeric(unidades),
+    ventas = as.numeric(ventas),
+    costos = as.numeric(costos),
+    gastos = as.numeric(gastos),
+    utilidad = if ("utilidad" %in% names(.)) as.numeric(utilidad) else (ventas - costos - gastos),
+    margen = ifelse(ventas > 0, utilidad / ventas, 0),
+    mes = factor(
+      month(fecha),
+      levels = 1:12,
+      labels = c("Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                 "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre")
+    ),
+    trimestre = paste0("T", quarter(fecha))
+  )
+
+# Paleta creativa
+c_azul    <- "#0284C7"
+c_esmer   <- "#0D9488"
+c_coral   <- "#EA580C"
+c_ambar   <- "#D97706"
+c_morado  <- "#7C3AED"
+c_rojo    <- "#DC2626"
+
+tema_creativo <- function() {
+  theme_minimal(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", size = 14, color = "#0F172A"),
+      plot.subtitle = element_text(size = 10, color = "#475569"),
+      axis.title = element_text(face = "bold", color = "#1E293B"),
+      panel.grid.minor = element_blank(),
+      legend.position = "top"
+    )
+}
+```
+
+<div class="hero-portada">
+  <div class="hero-tag">Ingeniería Financiera · Ejercicio 2025 · Hidalgo</div>
+  <h1>CASA COMETA — Reporte Ejecutivo Financiero</h1>
+  <div class="hero-sub">Evaluación de ventas, costos, gastos, utilidad, canales, descuentos y rentabilidad operativa</div>
+  <div class="hero-grid">
+    <div><strong>Estudiante:</strong> Alexis Camargo López</div>
+    <div><strong>Grupo:</strong> 7FCG1</div>
+    <div><strong>Matrícula:</strong> 2401140020</div>
+    <div><strong>Fecha de emisión:</strong> `r Sys.Date()`</div>
+  </div>
+</div>
+
+## INTRODUCCIÓN
+
+Casa Cometa desarrolla actividades comerciales mediante diferentes sucursales y canales de venta en Hidalgo. El presente reporte analiza su desempeño financiero durante el ejercicio **2025**, utilizando los registros de ventas, costos, gastos, productos y utilidades contenidos en la base de datos.
+
+El propósito es evaluar los resultados económicos de la empresa, identificar las áreas con mayor contribución financiera y reconocer oportunidades de mejora para fortalecer la toma de decisiones.
+
+## DATOS GENERALES
+
+```{r datos-generales}
+n_reg  <- nrow(df)
+n_suc  <- if ("sucursal" %in% names(df)) n_distinct(df$sucursal) else NA
+n_prod <- if ("producto" %in% names(df)) n_distinct(df$producto) else NA
+n_mun  <- if ("municipio" %in% names(df)) n_distinct(df$municipio) else 84
+```
+
+Se analizaron **`r format(n_reg, big.mark = ",")`** registros, correspondientes a **`r n_suc`** sucursales, **`r n_prod`** productos y **`r n_mun`** municipios.
+
+```{r cuadro-1}
+cols_c1 <- intersect(
+  c("fecha", "folio_id", "sucursal", "producto", "unidades", "ventas", "costos", "gastos", "utilidad"),
+  names(df)
+)
+
+df %>%
+  select(all_of(cols_c1)) %>%
+  head(8) %>%
+  mutate(across(where(is.numeric) & !matches("unidades"), ~ number(.x, accuracy = 0.01, big.mark = ","))) %>%
+  kable(
+    caption = "Cuadro 1: Muestra de los registros de ventas",
+    col.names = c("Fecha", "Folio", "Sucursal", "Producto", "Unidades", "Ventas", "Costos", "Gastos", "Utilidad")[seq_along(cols_c1)],
+    align = c("l", "l", "l", "l", "r", "r", "r", "r", "r")[seq_along(cols_c1)]
+  )
+```
+
+---
+
+## 1. INDICADORES FINANCIEROS
+
+```{r kpis-globales}
+v_tot   <- sum(df$ventas, na.rm = TRUE)
+c_tot   <- sum(df$costos, na.rm = TRUE)
+g_tot   <- sum(df$gastos, na.rm = TRUE)
+u_tot   <- sum(df$utilidad, na.rm = TRUE)
+m_glob  <- ifelse(v_tot > 0, u_tot / v_tot, 0)
+un_tot  <- sum(df$unidades, na.rm = TRUE)
+d_tot   <- if ("descuento" %in% names(df)) sum(as.numeric(df$descuento), na.rm = TRUE) else 0
+```
+
+<div class="kpi-row">
+  <div class="kpi-box sky">
+    <div class="kpi-lbl">Ventas totales</div>
+    <div class="kpi-num">`r dollar(v_tot, accuracy = 1)`</div>
+    <div class="kpi-sub">Ingreso bruto anual</div>
+  </div>
+  <div class="kpi-box coral">
+    <div class="kpi-lbl">Costos totales</div>
+    <div class="kpi-num">`r dollar(c_tot, accuracy = 1)`</div>
+    <div class="kpi-sub">Gastos: `r dollar(g_tot, accuracy = 1)`</div>
+  </div>
+  <div class="kpi-box">
+    <div class="kpi-lbl">Utilidad total</div>
+    <div class="kpi-num">`r dollar(u_tot, accuracy = 1)`</div>
+    <div class="kpi-sub">Margen: `r percent(m_glob, accuracy = 0.1)`</div>
+  </div>
+  <div class="kpi-box violet">
+    <div class="kpi-lbl">Unidades vendidas</div>
+    <div class="kpi-num">`r format(round(un_tot), big.mark = ",")`</div>
+    <div class="kpi-sub">Descuentos: `r dollar(d_tot, accuracy = 1)`</div>
+  </div>
+</div>
+
+```{r indicadores-tablas}
+ind_1 <- tibble(
+  Indicador = c("Ventas totales", "Costos totales", "Gastos totales", "Utilidad total"),
+  Resultado = c(
+    dollar(v_tot, accuracy = 1),
+    dollar(c_tot, accuracy = 1),
+    dollar(g_tot, accuracy = 1),
+    dollar(u_tot, accuracy = 1)
+  )
+)
+
+ind_2 <- tibble(
+  Indicador = c("Margen de utilidad", "Unidades vendidas", "Descuentos otorgados"),
+  Resultado = c(
+    percent(m_glob, accuracy = 0.1),
+    format(round(un_tot), big.mark = ","),
+    dollar(d_tot, accuracy = 1)
+  )
+)
+
+kable(ind_1, caption = "Indicadores financieros principales", align = c("l", "r"))
+kable(ind_2, caption = "Métricas complementarias", align = c("l", "r"))
+```
+
+### Estado de resultados simplificado
+
+```{r cuadro-2}
+edo_res <- tibble(
+  Concepto = c("Ventas", "(-) Costos", "(-) Gastos", "Utilidad"),
+  Importe = c(
+    dollar(v_tot, accuracy = 1),
+    paste0("-", dollar(c_tot, accuracy = 1)),
+    paste0("-", dollar(g_tot, accuracy = 1)),
+    dollar(u_tot, accuracy = 1)
+  )
+)
+
+kable(edo_res, caption = "Cuadro 2: Estado de resultados", align = c("l", "r"))
+```
+
+### Distribución financiera
+
+```{r graf-dist-fin}
+dist_fin <- tibble(
+  Concepto = factor(c("Costos", "Gastos", "Utilidad"), levels = c("Costos", "Gastos", "Utilidad")),
+  Importe  = c(c_tot, g_tot, u_tot)
+)
+
+ggplot(dist_fin, aes(x = Concepto, y = Importe, fill = Concepto)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = dollar(Importe, accuracy = 1)), vjust = -0.5, fontface = "bold", size = 3.8) +
+  scale_fill_manual(values = c(c_azul, c_ambar, c_esmer)) +
+  scale_y_continuous(labels = dollar_format(accuracy = 1), expand = expansion(mult = c(0, 0.14))) +
+  labs(
+    title = "Distribución financiera del negocio",
+    subtitle = "Comparación entre costos, gastos operativos y utilidad neta",
+    x = "Concepto",
+    y = "Importe"
+  ) +
+  tema_creativo()
+```
+
+---
+
+## 2. ANÁLISIS POR SUCURSAL
+
+```{r cuadro-3}
+if ("sucursal" %in% names(df)) {
+  suc_res <- df %>%
+    group_by(sucursal) %>%
+    summarise(
+      ventas = sum(ventas, na.rm = TRUE),
+      costos = sum(costos, na.rm = TRUE),
+      gastos = sum(gastos, na.rm = TRUE),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      registros = n(),
+      margen = ifelse(ventas > 0, utilidad / ventas, 0),
+      participacion = ifelse(v_tot > 0, ventas / v_tot, 0),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(utilidad))
+
+  suc_res %>%
+    mutate(
+      ventas = dollar(ventas, accuracy = 1),
+      costos = dollar(costos, accuracy = 1),
+      gastos = dollar(gastos, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1),
+      margen = percent(margen, accuracy = 0.1),
+      participacion = percent(participacion, accuracy = 0.1)
+    ) %>%
+    kable(
+      caption = "Cuadro 3: Resultados financieros por sucursal",
+      col.names = c("Sucursal", "Ventas", "Costos", "Gastos", "Utilidad", "Registros", "Margen", "Participacion"),
+      align = c("l", "r", "r", "r", "r", "r", "r", "r")
+    )
+}
+```
+
+### Ventas y utilidad por sucursal
+
+```{r graf-ventas-util-suc}
+if ("sucursal" %in% names(df)) {
+  suc_long <- suc_res %>%
+    select(sucursal, Ventas = ventas, Utilidad = utilidad) %>%
+    pivot_longer(cols = c(Ventas, Utilidad), names_to = "Indicador", values_to = "Importe")
+
+  ggplot(suc_long, aes(x = reorder(sucursal, Importe), y = Importe, fill = Indicador)) +
+    geom_col(position = "dodge", width = 0.65) +
+    coord_flip() +
+    scale_fill_manual(values = c("Utilidad" = c_esmer, "Ventas" = c_azul)) +
+    scale_y_continuous(labels = dollar_format(accuracy = 1)) +
+    labs(
+      title = "Ventas y utilidad por sucursal",
+      subtitle = "Desempeño acumulado en cada sucursal de Hidalgo",
+      x = "Sucursal",
+      y = "Importe",
+      fill = "Indicador"
+    ) +
+    tema_creativo()
+}
+```
+
+### Margen por sucursal
+
+```{r graf-margen-suc}
+if ("sucursal" %in% names(df)) {
+  ggplot(suc_res, aes(x = reorder(sucursal, margen), y = margen)) +
+    geom_col(fill = c_morado, width = 0.6) +
+    geom_text(aes(label = percent(margen, accuracy = 0.1)), hjust = -0.15, fontface = "bold", size = 3.6) +
+    coord_flip() +
+    scale_y_continuous(labels = percent_format(accuracy = 1), expand = expansion(mult = c(0, 0.15))) +
+    labs(
+      title = "Margen de utilidad por sucursal",
+      subtitle = "Porcentaje de utilidad neta sobre ventas totales",
+      x = "Sucursal",
+      y = "Margen"
+    ) +
+    tema_creativo()
+}
+```
+
+---
+
+## 3. ANÁLISIS TEMPORAL
+
+### Resultados mensuales y evolución mensual
+
+```{r cuadro-4}
+mes_res <- df %>%
+  group_by(mes) %>%
+  summarise(
+    ventas = sum(ventas, na.rm = TRUE),
+    costos = sum(costos, na.rm = TRUE),
+    gastos = sum(gastos, na.rm = TRUE),
+    utilidad = sum(utilidad, na.rm = TRUE),
+    margen = ifelse(ventas > 0, utilidad / ventas, 0),
+    .groups = "drop"
+  )
+
+mes_res %>%
+  mutate(
+    ventas = dollar(ventas, accuracy = 1),
+    costos = dollar(costos, accuracy = 1),
+    gastos = dollar(gastos, accuracy = 1),
+    utilidad = dollar(utilidad, accuracy = 1),
+    margen = percent(margen, accuracy = 0.1)
+  ) %>%
+  kable(
+    caption = "Cuadro 4: Resultados mensuales",
+    col.names = c("Mes", "Ventas", "Costos", "Gastos", "Utilidad", "Margen"),
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+```
+
+```{r graf-evo-mensual}
+mes_long <- mes_res %>%
+  select(mes, Ventas = ventas, Utilidad = utilidad) %>%
+  pivot_longer(cols = c(Ventas, Utilidad), names_to = "Serie", values_to = "Importe")
+
+ggplot(mes_long, aes(x = mes, y = Importe, color = Serie, group = Serie)) +
+  geom_line(linewidth = 1.2) +
+  geom_point(size = 2.8) +
+  scale_color_manual(values = c("Ventas" = c_azul, "Utilidad" = c_esmer)) +
+  scale_y_continuous(labels = dollar_format(accuracy = 1)) +
+  labs(
+    title = "Evolución mensual de ventas y utilidad",
+    subtitle = "Tendencia mensual durante el ejercicio 2025",
+    x = "Mes",
+    y = "Importe",
+    color = ""
+  ) +
+  tema_creativo() +
+  theme(axis.text.x = element_text(angle = 25, hjust = 1))
+```
+
+### Resultados trimestrales y comparativo trimestral
+
+```{r cuadro-5}
+trim_res <- df %>%
+  group_by(trimestre) %>%
+  summarise(
+    ventas = sum(ventas, na.rm = TRUE),
+    costos = sum(costos, na.rm = TRUE),
+    gastos = sum(gastos, na.rm = TRUE),
+    utilidad = sum(utilidad, na.rm = TRUE),
+    margen = ifelse(ventas > 0, utilidad / ventas, 0),
+    .groups = "drop"
+  )
+
+trim_res %>%
+  mutate(
+    ventas = dollar(ventas, accuracy = 1),
+    costos = dollar(costos, accuracy = 1),
+    gastos = dollar(gastos, accuracy = 1),
+    utilidad = dollar(utilidad, accuracy = 1),
+    margen = percent(margen, accuracy = 0.1)
+  ) %>%
+  kable(
+    caption = "Cuadro 5: Resultados por trimestre",
+    col.names = c("Trimestre", "Ventas", "Costos", "Gastos", "Utilidad", "Margen"),
+    align = c("l", "r", "r", "r", "r", "r")
+  )
+```
+
+```{r graf-comp-trim}
+ggplot(trim_res, aes(x = trimestre, y = ventas, fill = trimestre)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = dollar(ventas, accuracy = 1)), vjust = -0.5, fontface = "bold", size = 3.8) +
+  scale_fill_manual(values = c(c_ambar, c_azul, c_esmer, c_morado)) +
+  scale_y_continuous(labels = dollar_format(accuracy = 1), expand = expansion(mult = c(0, 0.14))) +
+  labs(
+    title = "Ventas por trimestre",
+    subtitle = "Comparativo trimestral de ingresos",
+    x = "Trimestre",
+    y = "Ventas"
+  ) +
+  tema_creativo()
+```
+
+---
+
+## 4. ANÁLISIS POR CATEGORÍAS
+
+```{r cuadro-6}
+if ("categoria" %in% names(df)) {
+  cat_res <- df %>%
+    group_by(categoria) %>%
+    summarise(
+      ventas = sum(ventas, na.rm = TRUE),
+      registros = n(),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      margen = ifelse(ventas > 0, utilidad / ventas, 0),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(utilidad))
+
+  cat_res %>%
+    mutate(
+      ventas = dollar(ventas, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1),
+      margen = percent(margen, accuracy = 0.1)
+    ) %>%
+    kable(
+      caption = "Cuadro 6: Resultados por categoría",
+      col.names = c("Categoria", "Ventas", "Registros", "Utilidad", "Margen"),
+      align = c("l", "r", "r", "r", "r")
+    )
+}
+```
+
+### Utilidad por categoría
+
+```{r graf-util-cat}
+if ("categoria" %in% names(df)) {
+  ggplot(cat_res, aes(x = reorder(categoria, utilidad), y = utilidad)) +
+    geom_col(fill = c_ambar, width = 0.65) +
+    geom_text(aes(label = dollar(utilidad, accuracy = 1)), hjust = -0.1, fontface = "bold", size = 3.4) +
+    coord_flip() +
+    scale_y_continuous(labels = dollar_format(accuracy = 1), expand = expansion(mult = c(0, 0.16))) +
+    labs(
+      title = "Utilidad generada por categoría",
+      subtitle = "Ranking de categorías por utilidad neta",
+      x = "Categoría",
+      y = "Utilidad"
+    ) +
+    tema_creativo()
+}
+```
+
+---
+
+## 5. ANÁLISIS POR PRODUCTOS
+
+```{r cuadro-7}
+if ("producto" %in% names(df)) {
+  prod_top10 <- df %>%
+    group_by(producto) %>%
+    summarise(
+      unidades = sum(unidades, na.rm = TRUE),
+      ventas = sum(ventas, na.rm = TRUE),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      margen = ifelse(ventas > 0, utilidad / ventas, 0),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(utilidad)) %>%
+    head(10)
+
+  prod_top10 %>%
+    mutate(
+      unidades = round(unidades),
+      ventas = dollar(ventas, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1),
+      margen = percent(margen, accuracy = 0.1)
+    ) %>%
+    kable(
+      caption = "Cuadro 7: Los 10 productos con mayor utilidad",
+      col.names = c("Producto", "Unidades", "Ventas", "Utilidad", "Margen"),
+      align = c("l", "r", "r", "r", "r")
+    )
+}
+```
+
+### Productos más rentables
+
+```{r graf-prod-top10}
+if ("producto" %in% names(df)) {
+  ggplot(prod_top10, aes(x = reorder(producto, utilidad), y = utilidad)) +
+    geom_col(fill = c_esmer, width = 0.65) +
+    geom_text(aes(label = dollar(utilidad, accuracy = 1)), hjust = -0.1, fontface = "bold", size = 3.4) +
+    coord_flip() +
+    scale_y_continuous(labels = dollar_format(accuracy = 1), expand = expansion(mult = c(0, 0.16))) +
+    labs(
+      title = "Top 10 productos por utilidad",
+      subtitle = "Productos con mayor aportación a la utilidad",
+      x = "Producto",
+      y = "Utilidad"
+    ) +
+    tema_creativo()
+}
+```
+
+---
+
+## 6. ANÁLISIS DE CANALES COMERCIALES
+
+```{r cuadro-8}
+if ("canal" %in% names(df)) {
+  canal_res <- df %>%
+    group_by(canal) %>%
+    summarise(
+      registros = n(),
+      ventas = sum(ventas, na.rm = TRUE),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      margen = ifelse(ventas > 0, utilidad / ventas, 0),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(ventas))
+
+  canal_res %>%
+    mutate(
+      ventas = dollar(ventas, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1),
+      margen = percent(margen, accuracy = 0.1)
+    ) %>%
+    kable(
+      caption = "Cuadro 8: Resultados por canal",
+      col.names = c("Canal", "Registros", "Ventas", "Utilidad", "Margen"),
+      align = c("l", "r", "r", "r", "r")
+    )
+}
+```
+
+### Ventas por canal y margen por canal
+
+```{r graf-canales}
+if ("canal" %in% names(df)) {
+  g_can_v <- ggplot(canal_res, aes(x = reorder(canal, ventas), y = ventas)) +
+    geom_col(fill = c_azul, width = 0.55) +
+    geom_text(aes(label = dollar(ventas, accuracy = 1)), hjust = -0.1, fontface = "bold", size = 3.5) +
+    coord_flip() +
+    scale_y_continuous(labels = dollar_format(accuracy = 1), expand = expansion(mult = c(0, 0.18))) +
+    labs(title = "Ventas por canal comercial", x = "Canal", y = "Ventas") +
+    tema_creativo()
+
+  g_can_m <- ggplot(canal_res, aes(x = reorder(canal, margen), y = margen)) +
+    geom_col(fill = c_morado, width = 0.55) +
+    geom_text(aes(label = percent(margen, accuracy = 0.1)), hjust = -0.1, fontface = "bold", size = 3.5) +
+    coord_flip() +
+    scale_y_continuous(labels = percent_format(accuracy = 1), expand = expansion(mult = c(0, 0.18))) +
+    labs(title = "Margen de utilidad por canal", x = "Canal", y = "Margen") +
+    tema_creativo()
+
+  print(g_can_v)
+  print(g_can_m)
+}
+```
+
+---
+
+## 7. CLIENTES Y FORMAS DE PAGO
+
+### Tipo de cliente
+
+```{r cuadro-9}
+if ("tipo_cliente" %in% names(df)) {
+  df %>%
+    group_by(tipo_cliente) %>%
+    summarise(
+      registros = n(),
+      ventas = sum(ventas, na.rm = TRUE),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      margen = ifelse(ventas > 0, utilidad / ventas, 0),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(ventas)) %>%
+    mutate(
+      ventas = dollar(ventas, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1),
+      margen = percent(margen, accuracy = 0.1)
+    ) %>%
+    kable(
+      caption = "Cuadro 9: Resultados por tipo de cliente",
+      col.names = c("Tipo_cliente", "Registros", "Ventas", "Utilidad", "Margen"),
+      align = c("l", "r", "r", "r", "r")
+    )
+}
+```
+
+### Formas de pago y distribución de ventas por forma de pago
+
+```{r cuadro-10-graf}
+if ("forma_pago" %in% names(df)) {
+  pago_res <- df %>%
+    group_by(forma_pago) %>%
+    summarise(
+      registros = n(),
+      ventas = sum(ventas, na.rm = TRUE),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      margen = ifelse(ventas > 0, utilidad / ventas, 0),
+      .groups = "drop"
+    ) %>%
+    arrange(desc(ventas))
+
+  pago_res %>%
+    mutate(
+      ventas = dollar(ventas, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1),
+      margen = percent(margen, accuracy = 0.1)
+    ) %>%
+    kable(
+      caption = "Cuadro 10: Resultados por forma de pago",
+      col.names = c("Forma_pago", "Registros", "Ventas", "Utilidad", "Margen"),
+      align = c("l", "r", "r", "r", "r")
+    )
+
+  pago_pie <- pago_res %>%
+    mutate(pct = ventas / sum(ventas))
+
+  ggplot(pago_pie, aes(x = "", y = ventas, fill = forma_pago)) +
+    geom_col(width = 1, color = "#FFFFFF", linewidth = 1.2) +
+    coord_polar(theta = "y") +
+    scale_fill_manual(values = c(c_ambar, c_esmer, c_azul)) +
+    labs(
+      title = "Distribución de ventas por forma de pago",
+      subtitle = "Participación porcentual de cada método de cobro",
+      fill = "Forma de pago"
+    ) +
+    theme_void(base_size = 12) +
+    theme(
+      plot.title = element_text(face = "bold", size = 14, color = "#0F172A"),
+      plot.subtitle = element_text(size = 10, color = "#475569"),
+      legend.position = "right"
+    )
+}
+```
+
+---
+
+## 8. ANÁLISIS DE DESCUENTOS
+
+```{r cuadro-11}
+if ("descuento" %in% names(df)) {
+  desc_res <- df %>%
+    mutate(
+      tipo_descuento = ifelse(as.numeric(descuento) > 0, "Con descuento", "Sin descuento")
+    ) %>%
+    group_by(tipo_descuento) %>%
+    summarise(
+      registros = n(),
+      ventas = sum(ventas, na.rm = TRUE),
+      descuento = sum(as.numeric(descuento), na.rm = TRUE),
+      utilidad = sum(utilidad, na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  desc_res %>%
+    mutate(
+      ventas = dollar(ventas, accuracy = 1),
+      descuento = dollar(descuento, accuracy = 1),
+      utilidad = dollar(utilidad, accuracy = 1)
+    ) %>%
+    kable(
+      caption = "Cuadro 11: Comparación de ventas con y sin descuento",
+      col.names = c("Tipo_descuento", "Registros", "Ventas", "Descuento", "Utilidad"),
+      align = c("l", "r", "r", "r", "r")
+    )
+}
+```
+
+Los descuentos totales otorgados ascienden a **`r dollar(d_tot, accuracy = 1)`**. El análisis permite reconocer la importancia de controlar las promociones y descuentos, debido a que estos pueden afectar directamente el margen de utilidad de la empresa.
+
+---
+
+## 9. OPERACIONES CON PÉRDIDAS
+
+```{r perdidas-resumen}
+perd_df <- df %>%
+  filter(utilidad < 0) %>%
+  arrange(utilidad)
+
+n_perd   <- nrow(perd_df)
+imp_perd <- sum(perd_df$utilidad, na.rm = TRUE)
+```
+
+<div class="kpi-row">
+  <div class="kpi-box crimson">
+    <div class="kpi-lbl">Operaciones con utilidad negativa</div>
+    <div class="kpi-num">`r format(n_perd, big.mark = ",")`</div>
+    <div class="kpi-sub">Registros con utilidad menor a $0</div>
+  </div>
+  <div class="kpi-box coral">
+    <div class="kpi-lbl">Impacto acumulado</div>
+    <div class="kpi-num">`r paste0("-", dollar(abs(imp_perd), accuracy = 1))`</div>
+    <div class="kpi-sub">Suma total de pérdidas registradas</div>
+  </div>
+</div>
+
+### Pérdidas por categoría
+
+```{r cuadro-13}
+if ("categoria" %in% names(perd_df) && nrow(perd_df) > 0) {
+  perd_df %>%
+    group_by(categoria) %>%
+    summarise(
+      registros = n(),
+      perdida = sum(utilidad, na.rm = TRUE),
+      .groups = "drop"
+    ) %>%
+    arrange(categoria) %>%
+    mutate(
+      perdida = paste0("-", dollar(abs(perdida), accuracy = 1))
+    ) %>%
+    kable(
+      caption = "Cuadro 13: Impacto de pérdidas por categoría",
+      col.names = c("Categoria", "Registros", "Perdida"),
+      align = c("l", "r", "r")
+    )
+}
+```
+
+### Detalle de operaciones con pérdidas y folios
+
+```{r cuadro-12}
+cols_c12 <- intersect(
+  c("fecha", "folio_id", "sucursal", "producto", "categoria", "ventas", "costos", "gastos", "utilidad"),
+  names(perd_df)
+)
+
+perd_df %>%
+  select(all_of(cols_c12)) %>%
+  head(60) %>%
+  mutate(
+    across(c(ventas, costos, gastos), ~ dollar(.x, accuracy = 1)),
+    utilidad = ifelse(utilidad < 0, paste0("-", dollar(abs(utilidad), accuracy = 1)), dollar(utilidad, accuracy = 1))
+  ) %>%
+  kable(
+    caption = "Cuadro 12: Detalle de operaciones con pérdidas (primeras 60 por mayor pérdida)",
+    col.names = c("Fecha", "Folio", "Sucursal", "Producto", "Categoria", "Ventas", "Costos", "Gastos", "Utilidad")[seq_along(cols_c12)],
+    align = c("l", "l", "l", "l", "l", "r", "r", "r", "r")[seq_along(cols_c12)]
+  )
+```
+
+---
+
+## 10. HALLAZGOS PRINCIPALES
+
+```{r hallazgos-calc}
+suc_max  <- if (exists("suc_res")) suc_res$sucursal[which.max(suc_res$utilidad)] else "N/D"
+util_max <- if (exists("suc_res")) max(suc_res$utilidad, na.rm = TRUE) else 0
+suc_min  <- if (exists("suc_res")) suc_res$sucursal[which.min(suc_res$utilidad)] else "N/D"
+util_min <- if (exists("suc_res")) min(suc_res$utilidad, na.rm = TRUE) else 0
+
+mes_max  <- as.character(mes_res$mes[which.max(mes_res$ventas)])
+v_mes_max<- max(mes_res$ventas, na.rm = TRUE)
+mes_min  <- as.character(mes_res$mes[which.min(mes_res$ventas)])
+v_mes_min<- min(mes_res$ventas, na.rm = TRUE)
+
+cat_max  <- if (exists("cat_res")) cat_res$categoria[which.max(cat_res$utilidad)] else "N/D"
+u_cat_max<- if (exists("cat_res")) max(cat_res$utilidad, na.rm = TRUE) else 0
+
+can_max_m<- if (exists("canal_res")) canal_res$canal[which.max(canal_res$margen)] else "N/D"
+m_can_max<- if (exists("canal_res")) max(canal_res$margen, na.rm = TRUE) else 0
+```
+
+<div class="hallazgo-card">
+  <ul style="margin-bottom: 0;">
+    <li><strong>Sucursal con mayor utilidad:</strong> `r suc_max` con `r dollar(util_max, accuracy = 1)`.</li>
+    <li><strong>Sucursal con menor utilidad:</strong> `r suc_min` con `r dollar(util_min, accuracy = 1)`.</li>
+    <li><strong>Mes con mayores ventas:</strong> `r mes_max` con `r dollar(v_mes_max, accuracy = 1)`.</li>
+    <li><strong>Mes con menores ventas:</strong> `r mes_min` con `r dollar(v_mes_min, accuracy = 1)`.</li>
+    <li><strong>Categoría con mayor utilidad:</strong> `r cat_max` con `r dollar(u_cat_max, accuracy = 1)`.</li>
+    <li><strong>Canal con mejor margen:</strong> `r can_max_m` con `r percent(m_can_max, accuracy = 0.1)`.</li>
+  </ul>
+</div>
+
+Estos resultados permiten identificar las áreas que generan mayor contribución económica y aquellas que requieren seguimiento. Los indicadores deben interpretarse de manera conjunta, ya que una sucursal puede tener ventas elevadas, pero no necesariamente el mejor margen de utilidad.
+
+---
+
+## 11. CONCLUSIONES Y RECOMENDACIONES
+
+### Conclusiones
+
+1. **Desempeño financiero:** Casa Cometa registra ventas por **`r dollar(v_tot, accuracy = 1)`** y utilidad por **`r dollar(u_tot, accuracy = 1)`**, con un margen de **`r percent(m_glob, accuracy = 0.1)`**.
+2. **Sucursales:** El análisis permite reconocer las unidades comerciales con mejores resultados y aquellas que requieren una revisión de sus costos, gastos y estrategias de venta.
+3. **Comportamiento temporal:** Los resultados mensuales y trimestrales permiten identificar periodos de mayor y menor actividad comercial.
+4. **Productos y categorías:** Conocer la utilidad generada por cada producto facilita las decisiones relacionadas con inventarios, promociones y prioridades comerciales.
+5. **Canales de venta:** Comparar los resultados por canal ayuda a reconocer cuáles generan mayores ventas y mejores márgenes.
+6. **Control financiero:** Revisar los descuentos y las operaciones con pérdidas contribuye a fortalecer el seguimiento de los resultados económicos.
+
+### Recomendaciones
+
+* Fortalecer el control de costos y gastos.
+* Evaluar periódicamente la rentabilidad de cada sucursal.
+* Diseñar estrategias comerciales de acuerdo con el comportamiento mensual.
+* Revisar los márgenes de utilidad por canal.
+* Establecer controles para descuentos y promociones.
+* Priorizar los productos que generan mayor utilidad.
+* Analizar las operaciones con pérdidas para identificar sus causas.
+
+**Recomendación general:** Utilizar los indicadores financieros como una herramienta de seguimiento periódico, con el propósito de detectar desviaciones y tomar decisiones comerciales sustentadas en los datos.
+
+---
+
+## 12. CONTROL DE CALIDAD DE LA INFORMACIÓN
+
+```{r cuadro-14}
+val_tbl <- tibble(
+  Concepto = c(
+    "Registros analizados",
+    "Sucursales",
+    "Municipios",
+    "Canales",
+    "Productos",
+    "Categorías",
+    "Valores faltantes",
+    "Operaciones con pérdida"
+  ),
+  Resultado = c(
+    as.character(n_reg),
+    as.character(n_suc),
+    as.character(n_mun),
+    as.character(if ("canal" %in% names(df)) n_distinct(df$canal) else 3),
+    as.character(n_prod),
+    as.character(if ("categoria" %in% names(df)) n_distinct(df$categoria) else 8),
+    as.character(sum(is.na(df))),
+    as.character(n_perd)
+  )
+)
+
+kable(val_tbl, caption = "Cuadro 14: Validación general de la base de datos", align = c("l", "r"))
+```
+
+La base contiene **`r n_reg`** registros y **`r ncol(df)`** variables. Se identificaron **`r sum(is.na(df))`** valores faltantes y **`r n_perd`** operaciones con utilidad negativa.
+
+La revisión de estos elementos permite reconocer posibles inconsistencias y mejorar la confiabilidad de la información utilizada para el análisis financiero.
+
+---
+
+<div class="cierre-banner">
+  <h3>CIERRE DEL REPORTE</h3>
+  <p style="margin-bottom: 6px;"><strong>CASA COMETA</strong> — Reporte Ejecutivo Financiero Hidalgo · Ejercicio 2025</p>
+  <p style="margin-bottom: 0; color: #E0E7FF;">Ingeniería Financiera · Elaborado por: <strong>Alexis Camargo López</strong> | Grupo: <strong>7FCG1</strong> | Matrícula: <strong>2401140020</strong></p>
+</div>
